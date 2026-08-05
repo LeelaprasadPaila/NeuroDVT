@@ -450,7 +450,7 @@ The original paper proposes combining Vision Transformers with a biologically in
 
 # 👨‍💻 Author
 
-**Vinay Balaji**
+**LeelaPrasad. Paila**
 
 AI Engineer • Computer Vision • Deep Learning • Full Stack AI
 
