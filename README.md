@@ -25,6 +25,9 @@
 12. [References & License](#12-references--license)
 
 ---
+Live Demo: https://leelaprasadpaila.github.io/NeuroDVT/
+GitHub Repository: https://github.com/LeelaprasadPaila/NeuroDVT
+---
 
 ## 1. Problem Statement & Proposed Solution
 
