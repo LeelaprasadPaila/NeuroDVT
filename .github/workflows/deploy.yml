@@ -37,7 +37,7 @@ jobs:
 
       - name: Build production bundle
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://neurodvt-api.onrender.com' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL || 'https://neurodvt.onrender.com' }}
           VITE_BASE_PATH: /NeuroDVT/
         run: npm run build
 
