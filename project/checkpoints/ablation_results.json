@@ -1,0 +1,43 @@
+{
+  "device": "cpu",
+  "dvt": {
+    "backbone_params": 1200518,
+    "classifier_params": 41472,
+    "total_params": 1241990,
+    "latency_ms": 6.35
+  },
+  "vit_mlp": {
+    "backbone_params": 1200518,
+    "classifier_params": 71178,
+    "total_params": 1271696,
+    "latency_ms": 4.33
+  },
+  "classifier_param_reduction_pct": 41.73,
+  "total_param_reduction_pct": 2.34,
+  "branch_sweep": [
+    {
+      "num_branches": 4,
+      "classifier_params": 10752,
+      "total_params": 1211270,
+      "latency_ms": 4.87
+    },
+    {
+      "num_branches": 8,
+      "classifier_params": 20992,
+      "total_params": 1221510,
+      "latency_ms": 4.0
+    },
+    {
+      "num_branches": 16,
+      "classifier_params": 41472,
+      "total_params": 1241990,
+      "latency_ms": 5.16
+    },
+    {
+      "num_branches": 32,
+      "classifier_params": 82432,
+      "total_params": 1282950,
+      "latency_ms": 4.52
+    }
+  ]
+}

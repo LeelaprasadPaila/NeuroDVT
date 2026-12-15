@@ -1,467 +1,257 @@
-# 🧠 NeuroDVT
-### Bio-Inspired Dendritic Vision Transformer for Intelligent Image Recognition
+# NeuroDVT — Bio-Inspired Dendritic Vision Transformer
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-blue.svg"/>
-  <img src="https://img.shields.io/badge/PyTorch-Deep%20Learning-red.svg"/>
-  <img src="https://img.shields.io/badge/React-Vite-61DAFB.svg"/>
-  <img src="https://img.shields.io/badge/FastAPI-Backend-green.svg"/>
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg"/>
-</p>
+[![Python](https://img.shields.io/badge/Python-3.10%2B-1e3a8a.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-0f766e.svg)](https://pytorch.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111%2B-0f766e.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18%20%2B%20Vite-1e3a8a.svg)](https://react.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-slate.svg)](LICENSE)
 
----
-
-# 🚀 Overview
-
-**NeuroDVT** is a bio-inspired deep learning framework for image recognition that combines the global representation capability of **Vision Transformers (ViT)** with the biological learning principles of a **Dendritic Neural Network**.
-
-The project is inspired by the IEEE research paper:
-
-> **Dendritic Learning-Incorporated Vision Transformer (DVT) for Image Recognition**
-
-and extends the research into a complete real-world AI application including:
-
-- Training Pipeline
-- Model Evaluation
-- Ablation Study
-- FastAPI Backend
-- React + Vite Frontend
-- Real-Time Image Classification Dashboard
-- Explainable AI Ready Architecture
-
-Rather than implementing only the research model, this repository transforms the proposed architecture into an end-to-end deployable AI system suitable for academic demonstrations, research projects, and production prototypes.
+> **Bio-Inspired Dendritic Learning-Incorporated Vision Transformer (DVT) for Efficient Image Recognition** — combining a Locality Self-Attention (LSA) Vision Transformer backbone with a biologically inspired Synapse-Dendrite-Soma classifier, a hardened FastAPI inference service, and a research-grade React analytics dashboard.
 
 ---
 
-# ✨ Features
-
-## 🧠 Bio-Inspired Classification
-
-Instead of using a conventional MLP classifier, NeuroDVT uses a biologically inspired Dendritic Network consisting of
-
-- Synapse Layer
-- Dendrite Layer
-- Soma Layer
-
-to improve nonlinear feature learning while reducing unnecessary parameters.
-
----
-
-## 👁 Vision Transformer Backbone
-
-The backbone uses a Vision Transformer capable of extracting rich global image features.
-
-It includes:
-
-- Patch Embedding
-- Multi-head Self Attention
-- Position Embedding
-- Transformer Encoder Blocks
-- Layer Normalization
+## Table of Contents
+1. [Problem Statement & Proposed Solution](#1-problem-statement--proposed-solution)
+2. [Architecture & Mathematical Formulation](#2-architecture--mathematical-formulation)
+3. [Application Screenshots](#3-application-screenshots)
+4. [Datasets & Experimental Methodology](#4-datasets--experimental-methodology)
+5. [Results & Ablation Summary](#5-results--ablation-summary)
+6. [Repository Structure](#6-repository-structure)
+7. [Installation & Local Setup](#7-installation--local-setup)
+8. [Training, Evaluation & Ablation CLI](#8-training-evaluation--ablation-cli)
+9. [REST API Reference](#9-rest-api-reference)
+10. [Deployment (GitHub Pages & Render)](#10-deployment-github-pages--render)
+11. [Future Enhancements & Contributing](#11-future-enhancements--contributing)
+12. [References & License](#12-references--license)
 
 ---
 
-## ⚡ Locality Self-Attention (LSA)
+## 1. Problem Statement & Proposed Solution
 
-The attention module incorporates Locality Self-Attention to preserve nearby spatial information while maintaining global context.
+### Problem Statement
+Standard Vision Transformers (ViTs) model global spatial relationships effectively via multi-head self-attention, but exhibit two practical limitations on small-to-medium image recognition benchmarks (such as CIFAR-10, CIFAR-100, and SVHN):
+1. **Attention Smoothing on Small Datasets:** Standard dot-product self-attention often assigns disproportionate attention weight to a token's own representation, weakening local inductive bias.
+2. **Parameter-Heavy MLP Classification Heads:** Dense multi-layer perceptron (MLP) heads introduce redundant parameters without structured biological sparsity or per-branch interpretability.
 
-Instead of standard attention,
-
-```
-Attention(Q,K,V)
-```
-
-LSA applies
-
-```
-Self Mask Matrix
-+
-Learnable Scaling Parameter γ
-```
-
-allowing better feature preservation on small image datasets.
+### Proposed Solution
+**NeuroDVT** integrates two architectural mechanisms into an end-to-end deployable deep learning system:
+- **Locality Self-Attention (LSA):** Masks out self-token diagonal scores ($m = J_n - \infty I_n$) and applies a learnable temperature scaling parameter to sharpen local patch attention.
+- **Dendritic Neural Classifier:** Replaces the dense MLP classifier with a three-stage **Synapse → Branch Normalization $\eta(x)$ → Soma Aggregation** module, enabling nonlinear decision boundaries with lower classifier head parameter count and branch-level activation visibility.
 
 ---
 
-## 🌳 Dendritic Learning
+## 2. Architecture & Mathematical Formulation
 
-The classifier mimics biological neurons.
+```text
+Input Image (3 × 32 × 32)
+        │
+        ▼
+Patch Embedding (4 × 4 patches → 64 tokens + [CLS], dim = 128)
+        │
+        ▼
+6 × Transformer Encoder Blocks with Locality Self-Attention (LSA, 8 heads)
+        │
+        ▼
+Global [CLS] Latent Representation (dim = 128)
+        │
+        ▼
+Dendritic Neural Classifier (16 parallel branches / class)
+  ├── Input Feature Normalization η(x)
+  ├── Synapse Layer: w_kij · η(x)_j + b_kij
+  ├── Branch Normalization η(·) + Sigmoid Activation δ(·)
+  └── Soma Aggregation: Σ_i Σ_j
+        │
+        ▼
+Class Logits (10 Classes) + Per-Branch Soma Activations
+```
 
-Image Features
-
-↓
-
-Synapse
-
-↓
-
-Multiple Dendritic Branches
-
-↓
-
-Soma Aggregation
-
-↓
-
-Final Prediction
-
-This enables efficient nonlinear decision boundaries with improved interpretability.
+### Core Formulations
+- **Locality Self-Attention (LSA):**
+  $$\text{Attention}(Q, K, V) = \text{softmax}\left(m \odot \frac{QK^T}{\sqrt{\gamma}}\right)V, \quad m = J_n - \infty I_n$$
+- **Feature Normalization $\eta(x)$:**
+  $$\eta(x) = \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} \cdot \theta + \lambda$$
+- **Dendritic Soma Output ($y_k$ for class $k$):**
+  $$y_k = \sum_{i=1}^{K} \sum_{j=1}^{D} \delta\left(\eta\left(w_{kij} \cdot \eta(x)_j + b_{kij}\right)\right)$$
 
 ---
 
-# 🏗 Architecture
+## 3. Application Screenshots
 
-```
-                    Input Image
-                         │
-               Patch Embedding
-                         │
-             Position Encoding
-                         │
-          Vision Transformer Blocks
-                         │
-        Locality Self Attention (LSA)
-                         │
-            Feature Representation
-                         │
-          Dendritic Neural Network
-          ├── Synapse Layer
-          ├── Dendrite Layer
-          └── Soma Layer
-                         │
-                  Image Prediction
-```
+### Overview & Benchmarks Dashboard
+![Overview Dashboard](docs/screenshots/01-overview-dashboard.png)
+
+### Real-Time Inference Lab (Class Probabilities & Dendritic Branch Energy)
+![Inference Lab](docs/screenshots/02-inference-lab.png)
+
+### Classifier Head Ablation & Training Configuration
+![Ablation & Evaluation](docs/screenshots/03-ablation-evaluation.png)
+
+### Methodology & REST API Reference
+![Methodology & API](docs/screenshots/04-methodology-api.png)
+
+### Responsive Mobile Layout
+<img src="docs/screenshots/05-mobile-responsive.png" alt="Mobile Responsive Dashboard" width="360"/>
 
 ---
 
-# 📂 Repository Structure
+## 4. Datasets & Experimental Methodology
 
-```
-NeuroDVT
-│
-├── .github/
-│   └── workflows/
-│       └── deploy.yml
-│
-├── Files/
-│   ├── Research Paper
-│   ├── Literature Notes
-│   ├── Project Description
-│   └── Documentation
-│
+- **Supported Benchmarks (`project/dataset_loader.py`):**
+  - **CIFAR-10:** 60,000 color images (32×32) across 10 classes (`Airplane`, `Automobile`, `Bird`, `Cat`, `Deer`, `Dog`, `Frog`, `Horse`, `Ship`, `Truck`).
+  - **CIFAR-100:** 60,000 color images across 100 fine-grained classes.
+  - **SVHN:** Street View House Numbers (10 digit classes).
+- **Training Pipeline (`project/train.py`):**
+  - Data augmentation: `RandomCrop(32, padding=4)`, `RandomHorizontalFlip()`, CIFAR channel normalization.
+  - Optimizer: `AdamW` (`lr=0.003`, `weight_decay=0.05`) with `CosineAnnealingLR` over 100 epochs and gradient clipping (`max_norm=1.0`).
+- **Evaluation (`project/evaluate.py`):**
+  - Computes Accuracy, Macro Precision, Macro Recall, Macro F1-Score, per-class `classification_report`, and labeled confusion matrix (`confusion_matrix.png` + `evaluation_metrics.json`).
+
+---
+
+## 5. Results & Ablation Summary
+
+### A. Reference Paper Benchmarks (`Report.md` / Internal CIFAR-10 Protocol)
+| Model | Approx. Parameters | Classifier Type | CIFAR-10 Accuracy |
+| :--- | :---: | :--- | :---: |
+| ResNet-50 | 23.5M | Linear FC | 93.4% |
+| Standard ViT | 12.1M | Dense MLP | 88.2% |
+| **NeuroDVT (Reference)** | **8.4M** | **Dendritic (Synapse-Branch-Soma)** | **91.5%** |
+
+### B. Exact Local PyTorch Implementation Breakdown (`dim=128, depth=6, heads=8, branches=16`)
+| Component | DVT (Dendritic Head) | Standard ViT (MLP-512 Head) | Comparison |
+| :--- | :---: | :---: | :--- |
+| ViT-LSA Backbone | 1,200,518 | 1,200,518 | Identical backbone |
+| Classification Head | **41,472** | 71,178 | **41.73% head reduction** |
+| **Total Trainable Params** | **1,241,990** | **1,271,696** | **2.34% full-model reduction** |
+
+> **Transparency Note:** The live API clearly distinguishes trained checkpoint inference (`weights_loaded: true`) from un-finetuned architectural demo mode (`weights_loaded: false`) and offline client-side demo simulation.
+
+---
+
+## 6. Repository Structure
+
+```text
+NeuroDVT/
+├── .github/workflows/
+│   └── deploy.yml                  # GitHub Pages CI/CD for React dashboard
+├── docs/
+│   ├── DEPLOYMENT.md               # Render + GitHub Pages deployment guide
+│   ├── PORTFOLIO_AND_SOCIAL.md     # GitHub, LinkedIn & Resume templates
+│   └── screenshots/                # Verified UI screenshots
+├── Files/                          # Research paper PDF, PPTX slides, audit notes
 ├── project/
-│   │
 │   ├── models/
-│   │   ├── dendritic_layer.py
-│   │   ├── dvt_model.py
-│   │   └── vit_model.py
-│   │
-│   ├── datasetLoader.py
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── ablation_study.py
-│   ├── backend.py
-│   └── utils.py
-│
+│   │   ├── vit_model.py            # ViT backbone + Locality Self-Attention (LSA)
+│   │   ├── dendritic_layer.py      # FeatureNormalization η(x) & DendriticLayer
+│   │   └── dvt_model.py            # Unified DVT model + explanation outputs
+│   ├── tests/
+│   │   └── test_models_and_api.py  # PyTorch shape & FastAPI endpoint tests
+│   ├── ablation_study.py           # Dendritic vs. MLP parameter & branch sweep
+│   ├── backend.py                  # FastAPI REST service with validation & telemetry
+│   ├── dataset_loader.py           # CIFAR-10, CIFAR-100, SVHN DataLoaders
+│   ├── evaluate.py                 # Metrics, confusion matrix & JSON export
+│   ├── train.py                    # CLI training pipeline with checkpoints & logs
+│   ├── utils.py                    # Seeding, parameter counting, curve plotting
+│   └── requirements.txt            # Python dependencies
 ├── web-dashboard/
 │   ├── src/
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   │
-│   ├── vite.config.js
+│   │   ├── components/             # Overview, Inference, Ablation & Methodology tabs
+│   │   ├── data/referenceData.js   # Architectural specs & sample test generator
+│   │   ├── App.jsx                 # Responsive dashboard shell & report export
+│   │   └── index.css               # Professional research UI styling
+│   ├── package.json
 │   ├── tailwind.config.js
-│   └── postcss.config.js
-│
-├── README.md
+│   └── vite.config.js
+├── Dockerfile                      # Containerized FastAPI image for Render
+├── render.yaml                     # Render Blueprint configuration
+├── .env.example                    # Environment variable template
+├── .gitignore
+├── LICENSE
 └── Report.md
 ```
 
 ---
 
-# 🔬 Core Components
+## 7. Installation & Local Setup
 
-## Vision Transformer
+### Prerequisites
+- Python 3.10+ (PyTorch CPU or CUDA)
+- Node.js 20+ and npm
 
-Responsible for
-
-- Patch Generation
-- Positional Encoding
-- Multi-Head Attention
-- Feature Extraction
-
----
-
-## Dendritic Layer
-
-Implements
-
-- Synaptic Connections
-- Branch-wise Feature Learning
-- Soma Aggregation
-- Nonlinear Classification
-
----
-
-## Training Pipeline
-
-Includes
-
-- Dataset Loading
-- Data Augmentation
-- Mixed Precision Support
-- Gradient Clipping
-- Model Checkpointing
-- Early Stopping
-
----
-
-## Evaluation
-
-Automatically computes
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- Confusion Matrix
-- Classification Report
-
----
-
-## Ablation Study
-
-Evaluates
-
-- Number of Dendritic Branches
-- Learning Rate
-- Model Complexity
-- Classification Performance
-
----
-
-## FastAPI Backend
-
-REST APIs include
-
-- Upload Image
-- Model Prediction
-- Confidence Score
-- Prediction Metadata
-
----
-
-## React Dashboard
-
-Modern frontend built with
-
-- React
-- Vite
-- Tailwind CSS
-
-Features include
-
-- Image Upload
-- Drag & Drop
-- Prediction Display
-- Confidence Visualization
-- Glassmorphism UI
-- Responsive Layout
-
----
-
-# 📊 Performance
-
-| Model | Parameters | CIFAR-10 Accuracy |
-|--------|-----------:|------------------:|
-| ResNet50 | 23.5M | 93.4% |
-| Vision Transformer | 12.1M | 88.2% |
-| **NeuroDVT** | **8.4M** | **91.5%** |
-
-### Advantages
-
-✅ Reduced parameters
-
-✅ Faster inference
-
-✅ Bio-inspired classifier
-
-✅ Better feature learning
-
-✅ High interpretability
-
----
-
-# ⚙ Installation
-
-Clone the repository
-
+### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/NeuroDVT.git
-
+git clone https://github.com/LeelaprasadPaila/NeuroDVT.git
 cd NeuroDVT
 ```
 
-Create virtual environment
-
+### 2. Backend Setup
 ```bash
-python -m venv venv
+cd project
+python -m venv .venv
+# Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+pytest tests/
+python backend.py
 ```
+The FastAPI service starts at `http://127.0.0.1:8000` (interactive OpenAPI docs at `/docs`).
 
-Activate
-
-Windows
-
+### 3. Frontend Setup
 ```bash
-venv\Scripts\activate
+cd web-dashboard
+cp .env.example .env
+npm install
+npm run dev
 ```
-
-Linux
-
-```bash
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
-pip install torch torchvision
-
-pip install fastapi uvicorn
-
-pip install pillow
-
-pip install einops
-
-pip install scikit-learn
-
-pip install matplotlib
-
-pip install seaborn
-
-pip install tqdm
-
-pip install python-multipart
-```
+Open `http://localhost:5173`.
 
 ---
 
-# 🚀 Training
+## 8. Training, Evaluation & Ablation CLI
 
+Run from the repository root or `project/`:
 ```bash
-python project/train.py
-```
+# Train on CIFAR-10 (saves best weights to project/checkpoints/best_model.pth)
+python project/train.py --dataset cifar10 --epochs 100 --batch-size 64 --lr 0.003
 
----
+# Evaluate trained checkpoint (generates confusion_matrix.png & evaluation_metrics.json)
+python project/evaluate.py --dataset cifar10
 
-# 📈 Evaluation
-
-```bash
-python project/evaluate.py
-```
-
----
-
-# 🧪 Ablation Study
-
-```bash
+# Run Dendritic vs. MLP ablation & branch sweep (saves ablation_results.json)
 python project/ablation_study.py
 ```
 
 ---
 
-# 🌐 Backend
+## 9. REST API Reference
 
-```bash
-python project/backend.py
-```
-
-Runs FastAPI server
-
-Default
-
-```
-http://127.0.0.1:8000
-```
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service status, device (`cpu`/`cuda`), PyTorch version, and `weights_loaded` flag |
+| `GET` | `/model-info` | DVT hyperparameters, CIFAR-10 class names, and exact parameter breakdown |
+| `GET` | `/metrics` | Training convergence logs (`history.json` or reference sample) & evaluation report |
+| `GET` | `/ablation` | Live PyTorch parameter comparison (Dendritic vs. MLP-512) and branch sweep |
+| `POST` | `/predict` | Accepts `multipart/form-data` (`file`, max 5 MB); returns top class, confidence, OOD flag, latency, all-10 probabilities, and 16 dendritic branch activations |
+| `POST` | `/reload` | Protected checkpoint reload using `X-Reload-Token` header |
 
 ---
 
-# 💻 Frontend
+## 10. Deployment (GitHub Pages & Render)
 
-```bash
-cd web-dashboard
-
-npm install
-
-npm run dev
-```
-
-Open
-
-```
-http://localhost:5173
-```
+- **Backend (Render):** Configured via [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile).
+- **Frontend (GitHub Pages):** Configured via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+- See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for full step-by-step hosting instructions and environment variable setup.
 
 ---
 
-# 🖼 Real-Time Inference
+## 11. Future Enhancements & Contributing
 
-1. Open Dashboard
-
-2. Upload Image
-
-3. Backend Processes Image
-
-4. ViT Extracts Features
-
-5. Dendritic Classifier Predicts Class
-
-6. Confidence Score Displayed
+- **Future Enhancements:** ONNX / TorchScript export, INT8 post-training quantization, Grad-CAM / LSA patch-attention overlay visualization on uploaded images, and pre-trained Hugging Face Hub checkpoint integration.
+- **Contributing:** Fork the repository, create a feature branch (`git checkout -b feature/improvement`), ensure `pytest tests/` and `npm run build` pass, and open a Pull Request.
 
 ---
 
-# 📚 Research Inspiration
+## 12. References & License
 
-This project is inspired by the IEEE publication:
-
-**Z. Zhang, Z. Lei, M. Omura, H. Hasegawa, and S. Gao**
-
-*"Dendritic Learning-Incorporated Vision Transformer for Image Recognition"*
-
-IEEE/CAA Journal of Automatica Sinica, 2024.
-
-The original paper proposes combining Vision Transformers with a biologically inspired dendritic network for image recognition. This repository implements and extends those ideas into a full-stack application with model training, evaluation, REST APIs, and a React-based inference interface. :contentReference[oaicite:2]{index=2} :contentReference[oaicite:3]{index=3}
-
----
-
-# 🔮 Future Improvements
-
-- ONNX Export
-- TensorRT Optimization
-- Docker Deployment
-- Mobile App
-- Grad-CAM Visualization
-- Explainable AI Dashboard
-- Hugging Face Integration
-- Model Quantization
-- Multi-Dataset Support
-
----
-
-# 👨‍💻 Author
-
-**LeelaPrasad. Paila**
-
-AI Engineer • Computer Vision • Deep Learning • Full Stack AI
-
----
-
-# ⭐ Acknowledgements
-
-Special thanks to the authors of the IEEE paper for introducing the Dendritic Vision Transformer concept, which served as the research inspiration for this implementation and its practical full-stack extension. :contentReference[oaicite:4]{index=4}
-
----
-
-# 📄 License
-
-This project is released under the MIT License.
+- **Research Inspiration:** Z. Zhang, Z. Lei, M. Omura, H. Hasegawa, and S. Gao, *"Dendritic Learning-Incorporated Vision Transformer for Image Recognition,"* IEEE/CAA Journal of Automatica Sinica, 2024.
+- **Author:** Paila Leela Prasad
+- **License:** Released under the [MIT License](LICENSE).

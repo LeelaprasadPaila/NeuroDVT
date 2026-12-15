@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Datasets and heavy model weights
+project/data/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Node / Frontend
+web-dashboard/node_modules/
+web-dashboard/dist/
+web-dashboard/.vite/
+
+# Environment files
+.env
+.env.local
+.env.production.local
+web-dashboard/.env
+web-dashboard/.env.local
+project/.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Personal portfolio/social drafts
+docs/PORTFOLIO_AND_SOCIAL.md
