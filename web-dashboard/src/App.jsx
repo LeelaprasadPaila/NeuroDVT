@@ -113,9 +113,6 @@ const App = () => {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200">
         <div className="px-6 py-5 border-b border-slate-200">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-800">
-            M.Tech Research System
-          </p>
           <h1 className="text-lg font-bold text-slate-900 mt-0.5">NeuroDVT</h1>
           <p className="text-xs text-slate-500 mt-0.5">Dendritic Vision Transformer</p>
         </div>
@@ -128,11 +125,10 @@ const App = () => {
                 key={item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  active
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${active
                     ? 'bg-blue-50 text-blue-900 border border-blue-200'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                  }`}
               >
                 <item.icon size={17} className={active ? 'text-blue-800' : 'text-slate-400'} />
                 <span>{item.label}</span>
@@ -173,9 +169,8 @@ const App = () => {
               key={item.id}
               type="button"
               onClick={() => selectTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium ${
-                activeTab === item.id ? 'bg-blue-50 text-blue-900' : 'text-slate-700 hover:bg-slate-100'
-              }`}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium ${activeTab === item.id ? 'bg-blue-50 text-blue-900' : 'text-slate-700 hover:bg-slate-100'
+                }`}
             >
               <item.icon size={16} />
               <span>{item.label}</span>
